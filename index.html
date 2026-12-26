@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>占い＆ヒーリングサロン PRISMA ご予約</title>
+  <style>
+    :root {
+      --bg: #fbf6ea;
+      --card: #fffdf8;
+      --ink: #3f352b;
+      --muted: #7a6a58;
+      --gold: #b38a3b;
+      --gold-dark: #8c6824;
+      --line: #e2cfa6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      background: radial-gradient(circle at top, #fffaf0 0%, var(--bg) 70%);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 28px rgba(140, 104, 36, 0.08);
+    }
+    .eyebrow {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--gold-dark);
+    }
+    .sub {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 16px 0 6px;
+      color: var(--gold-dark);
+    }
+    select, input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .slot-btn {
+      padding: 10px 6px;
+      border: 1px solid var(--gold);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--gold-dark);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slot-btn.selected {
+      background: var(--gold);
+      color: #fff;
+      border-color: var(--gold);
+    }
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #faf4e6;
+      border-radius: 10px;
+    }
+    .summary {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #faf4e6;
+      border: 1px dashed var(--line);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c69d4c, #9b742c);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .done-box {
+      display: none;
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .done-box h2 {
+      margin: 0 0 10px;
+      color: var(--gold-dark);
+      font-size: 20px;
+    }
+    .copy-box {
+      text-align: left;
+      white-space: pre-wrap;
+      background: #faf4e6;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    .sec-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--gold-dark);
+      font-weight: 700;
+      cursor: pointer;
+      margin: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="eyebrow">YANESEN SAISEKIDOU · BACK ROOM</div>
+      <h1>PRISMA ご予約フォーム</h1>
+      <p class="sub">30分刻みの空き枠をご案内しています（お支払い・最終確認は店頭にて）</p>
+
+      <div id="formView">
+        <label for="dateSelect">1. ご希望日</label>
+        <select id="dateSelect"></select>
+
+        <label for="teacherSelect">2. 担当の先生</label>
+        <select id="teacherSelect"></select>
+
+        <label for="menuSelect">3. メニュー</label>
+        <select id="menuSelect"></select>
+
+        <label>4. ご希望の時間（30分刻み）</label>
+        <div id="slotsArea" class="slots"></div>
+
+        <label for="customerName">5. お名前</label>
+        <input id="customerName" type="text" placeholder="例：山田 花子" required>
+
+        <label for="contactInfo">6. 連絡先（メールまたはLINE名）</label>
+        <input id="contactInfo" type="text" placeholder="例：example@gmail.com" required>
+
+        <label for="note">7. ご相談内容・備考（任意）</label>
+        <textarea id="note" rows="2" placeholder="気になるテーマがあればご記入ください"></textarea>
+
+        <div id="summaryBox" class="summary">内容を選択してください。</div>
+
+        <button id="submitBtn" class="submit-btn" type="button">予約内容を確定する</button>
+      </div>
+
+      <div id="doneView" class="done-box">
+        <h2>ご予約を受け付けました</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0;">
+          このブラウザ内での仮押さえが完了しています。念のため下の控えをコピーしてLINEトークへお送りください。
+        </p>
+        <div id="receiptText" class="copy-box"></div>
+        <button id="copyBtn" class="sec-btn" type="button">控えをコピー</button>
+        <button id="resetBtn" class="sec-btn" type="button">別の予約を入れる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHIFT_KEY = "prisma_shifts_v1";
+    const BOOKING_KEY = "prisma_bookings_v1";
+
+    const DEFAULT_SHIFTS = [
+      { date: "2026-12-27", start: "12:00", end: "18:00", teacher: "椿 蛍" },
+      { date: "2026-12-28", start: "12:00", end: "19:00", teacher: "∴MOLIVAN∵" },
+      { date: "2026-12-29", start: "12:00", end: "18:00", teacher: "杜都 寧音" },
+      { date: "2026-12-30", start: "13:00", end: "19:00", teacher: "michi R" },
+      { date: "2026-12-31", start: "12:00", end: "17:00", teacher: "碧海 青磁" }
+    ];
+
+    const MENUS = [
+      { teacher: "∴MOLIVAN∵", title: "タロット・数秘術・占星術 30分", duration: 30, price: "8,000円" },
+      { teacher: "∴MOLIVAN∵", title: "タロット・数秘術・占星術 60分", duration: 60, price: "15,000円" },
+      { teacher: "杜都 寧音", title: "オーダーメイド鑑定 10分", duration: 30, price: "2,000円" },
+      { teacher: "椿 蛍", title: "レイキヒーリング 30分", duration: 30, price: "6,000円" },
+      { teacher: "椿 蛍", title: "オラクルカード占い 20分", duration: 30, price: "3,000円" },
+      { teacher: "michi R", title: "西洋占星術（おまじない付） 20分", duration: 30, price: "3,000円" },
+      { teacher: "michi R", title: "西洋占星術（おまじない付） 30分", duration: 30, price: "5,000円" },
+      { teacher: "碧海 青磁", title: "手相・ビブリオマンシー 10分", duration: 30, price: "1,000円" },
+      { teacher: "碧海 青磁", title: "タロット・ルノルマン・12ヶ月 30分", duration: 30, price: "3,000円" },
+      { teacher: "碧海 青磁", title: "総合鑑定 60分", duration: 60, price: "5,000円" },
+      { teacher: "碧海 青磁", title: "12ヶ月の運命占い", duration: 30, price: "2,000円" }
+    ];
+
+    function loadShifts() {
+      try {
+        const raw = localStorage.getItem(SHIFT_KEY);
+        if (!raw) return DEFAULT_SHIFTS;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_SHIFTS;
+      } catch {
+        return DEFAULT_SHIFTS;
+      }
+    }
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(BOOKING_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBookings(list) {
+      localStorage.setItem(BOOKING_KEY, JSON.stringify(list));
+    }
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function fromMin(min) {
+      const h = String(Math.floor(min / 60)).padStart(2, "0");
+      const m = String(min % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    let selectedSlot = "";
+
+    const dateSelect = document.getElementById("dateSelect");
+    const teacherSelect = document.getElementById("teacherSelect");
+    const menuSelect = document.getElementById("menuSelect");
+    const slotsArea = document.getElementById("slotsArea");
+    const summaryBox = document.getElementById("summaryBox");
+
+    function init() {
+      const shifts = loadShifts();
+      const dates = [...new Set(shifts.map(s => s.date))].sort();
+      dateSelect.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join("");
+      renderTeachers();
+    }
+
+    function renderTeachers() {
+      const shifts = loadShifts();
+      const d = dateSelect.value;
+      const teachers = [...new Set(shifts.filter(s => s.date === d).map(s => s.teacher))];
+      teacherSelect.innerHTML = teachers.map(t => `<option value="${t}">${t}</option>`).join("");
+      renderMenus();
+    }
+
+    function renderMenus() {
+      const t = teacherSelect.value;
+      const list = MENUS.filter(m => m.teacher === t);
+      menuSelect.innerHTML = list.map((m, idx) =>
+        `<option value="${idx}" data-duration="${m.duration}" data-price="${m.price}" data-title="${m.title}">${m.title}（${m.price}）</option>`
+      ).join("");
+      renderSlots();
+    }
+
+    function renderSlots() {
+      selectedSlot = "";
+      const shifts = loadShifts();
+      const bookings = loadBookings();
+      const d = dateSelect.value;
+      const t = teacherSelect.value;
+      const opt = menuSelect.options[menuSelect.selectedIndex];
+      const duration = opt ? Number(opt.dataset.duration) : 30;
+
+      const shift = shifts.find(s => s.date === d && s.teacher === t);
+      if (!shift) {
+        slotsArea.innerHTML = `<div class="empty-msg">選択中の条件で案内できる枠がありません。</div>`;
+        updateSummary();
+        return;
+      }
+
+      const startMin = toMin(shift.start);
+      const endMin = toMin(shift.end);
+      const dayBookings = bookings.filter(b => b.date === d && b.teacher === t);
+
+      const slots = [];
+      for (let cur = startMin; cur + duration <= endMin; cur += 30) {
+        const curEnd = cur + duration;
+        const conflict = dayBookings.some(b => {
+          const bStart = toMin(b.start);
+          const bEnd = toMin(b.end);
+          return cur < bEnd && curEnd > bStart;
+        });
+        if (!conflict) slots.push(fromMin(cur));
+      }
+
+      if (!slots.length) {
+        slotsArea.innerHTML = `<div class="empty-msg">この日は満席です。別の日時をお選びください。</div>`;
+      } else {
+        slotsArea.innerHTML = slots.map(s =>
+          `<button type="button" class="slot-btn" data-slot="${s}">${s}</button>`
+        ).join("");
+        slotsArea.querySelectorAll(".slot-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            slotsArea.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            selectedSlot = btn.dataset.slot;
+            updateSummary();
+          });
+        });
+      }
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const opt = menuSelect.options[menuSelect.selectedIndex];
+      const title = opt ? `${opt.dataset.title}（${opt.dataset.price}）` : "-";
+      const dur = opt ? Number(opt.dataset.duration) : 30;
+      const endStr = selectedSlot ? fromMin(toMin(selectedSlot) + dur) : "--:--";
+      summaryBox.innerHTML =
+        `担当：<strong>${teacherSelect.value || "-"}</strong><br>` +
+        `日時：<strong>${dateSelect.value || "-"} ${selectedSlot || "--:--"}〜${endStr}</strong><br>` +
+        `メニュー：<strong>${title}</strong>`;
+    }
+
+    dateSelect.addEventListener("change", renderTeachers);
+    teacherSelect.addEventListener("change", renderMenus);
+    menuSelect.addEventListener("change", renderSlots);
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const name = document.getElementById("customerName").value.trim();
+      const contact = document.getElementById("contactInfo").value.trim();
+      const note = document.getElementById("note").value.trim();
+      const opt = menuSelect.options[menuSelect.selectedIndex];
+
+      if (!selectedSlot) {
+        alert("ご希望の時間（30分刻み）を選択してください。");
+        return;
+      }
+      if (!name || !contact) {
+        alert("お名前と連絡先をご入力ください。");
+        return;
+      }
+
+      const duration = Number(opt.dataset.duration);
+      const record = {
+        id: "PRISMA-" + Date.now().toString().slice(-6),
+        date: dateSelect.value,
+        teacher: teacherSelect.value,
+        menu: `${opt.dataset.title}（${opt.dataset.price}）`,
+        start: selectedSlot,
+        end: fromMin(toMin(selectedSlot) + duration),
+        name,
+        contact,
+        note
+      };
+
+      const list = loadBookings();
+      list.push(record);
+      saveBookings(list);
+
+      const text =
+        `【PRISMA 予約控え】\n` +
+        `受付番号：${record.id}\n` +
+        `日時：${record.date} ${record.start}〜${record.end}\n` +
+        `担当：${record.teacher} 先生\n` +
+        `メニュー：${record.menu}\n` +
+        `お名前：${record.name}\n` +
+        `連絡先：${record.contact}` +
+        (record.note ? `\n備考：${record.note}` : "");
+
+      document.getElementById("receiptText").textContent = text;
+      document.getElementById("formView").style.display = "none";
+      document.getElementById("doneView").style.display = "block";
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = document.getElementById("receiptText").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("予約控えをコピーしました。");
+      } catch {
+        alert("手動で長押しコピーしてください。");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("doneView").style.display = "none";
+      document.getElementById("formView").style.display = "block";
+      document.getElementById("customerName").value = "";
+      document.getElementById("contactInfo").value = "";
+      document.getElementById("note").value = "";
+      renderSlots();
+    });
+
+    init();
+  </script>
+</body>
+</html>
